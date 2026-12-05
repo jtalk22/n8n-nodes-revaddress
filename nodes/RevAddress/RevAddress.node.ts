@@ -10,7 +10,7 @@ export class RevAddress implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Standardize US addresses (Census-based, not USPS-verified), resolve congressional and state legislative districts including the 2026 redistricted line, and pull a federal-data profile',
+			'Standardize US addresses (Census-based on a free key, USPS delivery-point verified on a paid plan), resolve congressional and state legislative districts including the 2026 redistricted line, and pull a federal-data profile',
 		defaults: {
 			name: 'RevAddress',
 		},

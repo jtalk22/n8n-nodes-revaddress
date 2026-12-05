@@ -2,7 +2,12 @@
 
 An [n8n](https://n8n.io/) community node for [RevAddress](https://revaddress.com/): US address standardization, congressional and state legislative districts including the 2026 redistricted line, and a federal-data profile for any US address.
 
-**Scope, stated plainly:** address output is standardized against the U.S. Census Bureau master address file. It is not USPS-verified. There is no DPV and no CASS in this node. Use it for cleanup, matching, districts, and enrichment, not for delivery-point certainty.
+**Two answers from one Validate call, and the response says which one you got:**
+
+- **Free key:** the address is standardized against the U.S. Census Bureau master address file and comes back with `resolution.classification` = `standardized_unverified`. Use it for cleanup, matching, districts and enrichment.
+- **Paid plan with purchased credits** (or your own USPS credentials connected to a funded account): the address is checked against USPS delivery-point records through the USPS Addresses API 3.3.1 enhanced response. The output carries `ZIPPlus4` and an `additionalInfo` block with DPV confirmation, vacant, no-stat and its reason, throwback, no door delivery, PO Box only ZIP, CMRA, LACSLink and SuiteLink, and a `resolution.classification` such as `deliverable_exact` or `missing_secondary`.
+
+RevAddress is not a CASS-certified vendor, and neither answer qualifies a mailing for presort discounts.
 
 [Installation](#installation)
 [Operations](#operations)
@@ -31,7 +36,7 @@ One resource, **Address**, with three operations. Every operation takes the same
 
 | Operation | What comes back | Credits |
 |---|---|---|
-| **Validate** | The standardized address (street, city, state, ZIP), coordinates, and a `resolution.classification` of `standardized_unverified`. Census-based; not USPS-verified. | 1 |
+| **Validate** | The standardized address (street, city, state, ZIP) and a `resolution` block. On a free key: Census-based standardization, `classification` = `standardized_unverified`. On a paid plan with purchased credits: USPS delivery-point verification with `ZIPPlus4` and the DPV fields in `additionalInfo` (see [USPS delivery-point fields](#usps-delivery-point-fields)). | 1, plus a purchased-credit reservation per address when USPS-verified |
 | **Districts** | Current congressional district and sitting House member, the **2026 redistricted line** (`congressional_2026`) where a state redrew, state senate and house districts, county, place, school district, and both US senators. | 3 |
 | **Profile** | Nine federal datasets with provenance on every block: ACS neighborhood demographics, FEMA flood zone, elevation, Coastal Barrier Resources System, wildfire risk, Opportunity Zone status, National Risk Index hazard loss, FCC broadband, districts, and the National Register of Historic Places. | 5 |
 
@@ -84,9 +89,26 @@ The key is sent as the `X-API-Key` header. API reference: https://revaddress.com
 
 A free key includes 1,000 requests a month, plus 1,000 credits on signup good for 30 days. Credit costs per operation are in the table above. Paid tiers and credit packs: https://revaddress.com/pricing/
 
-## No USPS DPV in this node
+## USPS delivery-point fields
 
-Validate standardizes against the Census Bureau master address file and reports `classification: standardized_unverified`. It does not confirm that USPS delivers to the address. If you need delivery-point validation, that is a different product and a different claim; this node does not make it.
+When Validate runs on a paid plan with purchased credits, the address goes to USPS delivery-point records through the USPS Addresses API 3.3.1 enhanced response, and the item carries the fields flat under `additionalInfo`, the way the API serves them:
+
+| Field | Meaning |
+|---|---|
+| `address.ZIPPlus4` | The four-digit ZIP+4 add-on |
+| `additionalInfo.returnCode` | 31 exact match; 32 default match that needs a unit number |
+| `additionalInfo.DPVConfirmation` | Y matched; D unit missing; S unit not matched; N no match |
+| `additionalInfo.DPVEnhancedConfirmation` | The enhanced response's confirmation code |
+| `additionalInfo.DPVVacant` | Y when the delivery point is vacant |
+| `additionalInfo.DPVNostat` | Y when the address is a no-stat (known, not receiving delivery) |
+| `additionalInfo.DPVNostatReasonCode`, `DPVNostatReasonCodeDesc` | Why, for example `5`, `Regular No-Stat` |
+| `additionalInfo.DPVThrowback` | Y when street mail is delivered to a PO Box |
+| `additionalInfo.DPVNoDoorDelivery` | Y when the address does not get door delivery |
+| `additionalInfo.POBoxOnlyZIP` | Y when the ZIP Code delivers only to PO Boxes |
+| `additionalInfo.DPVCMRA` | Y for a commercial mail receiving agency |
+| `additionalInfo.LACSLinkIndicator`, `suiteLinkIndicator` | LACSLink and SuiteLink results; blank when not applicable |
+
+On a free key these fields are absent and `resolution.classification` is `standardized_unverified`, which does not confirm that USPS delivers to the address. Branch on `resolution.classification` before trusting a deliverability field. USPS results are licensed to you for your own operations and USPS mail delivery; see the [terms](https://revaddress.com/legal/terms/#usps-licensed-data).
 
 ## Compatibility
 

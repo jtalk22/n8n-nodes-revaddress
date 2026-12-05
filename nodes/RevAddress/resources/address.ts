@@ -19,7 +19,7 @@ export const addressDescription: INodeProperties[] = [
 				value: 'validate',
 				action: 'Standardize an address',
 				description:
-					'Standardize a US address against the Census Bureau master address file. Output is standardized, not USPS-verified: no DPV, no CASS.',
+					'Standardize a US address. A free key returns Census-based standardization (standardized_unverified). A paid plan with purchased credits checks USPS delivery-point records (Addresses API 3.3.1) and adds ZIP+4 and DPV vacant, no-stat and throwback flags. Not CASS.',
 				routing: {
 					request: {
 						method: 'GET',
