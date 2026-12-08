@@ -44,7 +44,7 @@ The node is declarative: each operation is a single `GET` against `https://api.r
 
 ## Credentials
 
-1. Get a free API key at **https://revaddress.com/signup/?label=n8n** (1,000 requests a month, no card). Keys start with `rv_live_`.
+1. Get a free API key at **https://revaddress.com/signup/?label=n8n** (250 requests a month plus 100 trial credits, no card). Keys start with `rv_live_`.
 2. In n8n, create a **RevAddress API** credential and paste the key.
 3. Click **Test**. The test calls `GET /api/my/usage`, which is scoped to your key, costs no credits, and returns your tier and month-to-date usage. A bad key returns 401.
 
@@ -87,7 +87,7 @@ The key is sent as the `X-API-Key` header. API reference: https://revaddress.com
 
 ## Pricing
 
-A free key includes 1,000 requests a month, plus 1,000 credits on signup good for 30 days. Credit costs per operation are in the table above. Paid tiers and credit packs: https://revaddress.com/pricing/
+A free key includes 250 requests a month for Census standardization, geocoding, extraction and data demos, plus 100 trial credits (no card; no paid provider calls). Credit costs per operation are in the table above. Paid tiers and credit packs: https://revaddress.com/pricing/
 
 ## USPS delivery-point fields
 

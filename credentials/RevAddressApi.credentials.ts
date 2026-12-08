@@ -26,7 +26,7 @@ export class RevAddressApi implements ICredentialType {
 			typeOptions: { password: true },
 			default: '',
 			description:
-				'Your RevAddress API key (starts with rv_live_). Get a free key (1,000 requests a month) at https://revaddress.com/signup/?label=n8n.',
+				'Your RevAddress API key (starts with rv_live_). Get a free key (250 requests a month, plus 100 trial credits) at https://revaddress.com/signup/?label=n8n.',
 		},
 	];
 
