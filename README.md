@@ -112,7 +112,7 @@ On a free key these fields are absent and `resolution.classification` is `standa
 
 ## Compatibility
 
-Built with `@n8n/node-cli` against `n8n-workflow` 2.x. Requires Node.js 22 or later for local development. The node declares `usableAsTool: true`, so it can be attached to an AI Agent node as a tool.
+Built with `@n8n/node-cli` against `n8n-workflow` 2.x. Use Node.js 24 for local development to match CI. The node declares `usableAsTool: true`, so it can be attached to an AI Agent node as a tool.
 
 ## Resources
 
